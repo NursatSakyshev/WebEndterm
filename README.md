@@ -1,127 +1,127 @@
-# ПДД Тренажёр (PDD Trainer)
+# PDD Trainer
 
-Веб-приложение для подготовки к теоретическому экзамену по ПДД Республики Казахстан.
+A web app for preparing for the theory part of the driving exam on the traffic rules (PDD) of the Republic of Kazakhstan.
 
-**Проблема.** Чтобы сдать теорию, нужно не просто прорешать сотни вопросов, а понять, в каких темах ошибаешься, и закрепить именно их. Обычные сборники билетов этого не отслеживают.
+**Problem.** Passing the theory exam takes more than grinding through hundreds of questions: you need to see which topics you get wrong and practice exactly those. Ordinary question books don't track that.
 
-**Решение.**
-- Тесты по темам с мгновенным разбором каждого ответа и ссылкой на пункт ПДД или статью КоАП РК.
-- История попыток и статистика точности по темам.
-- Режим «работа над ошибками»: вопрос уходит из него, только когда вы ответили правильно.
-- Закладки с личными заметками и собственные подборки вопросов.
+**Solution.**
+- Topic-based tests with an instant breakdown of every answer and a reference to the relevant traffic rule or article of the Code of Administrative Offenses (KoAP RK).
+- Attempt history and accuracy statistics by topic.
+- "Mistakes" mode: a question leaves it only once you answer it correctly.
+- Bookmarks with personal notes and your own question collections.
 
-## Стек
+## Stack
 
-| Слой | Технологии |
+| Layer | Technologies |
 |---|---|
 | Backend | Python 3.12, Django 5, Django REST Framework, SimpleJWT, django-filter, drf-spectacular |
 | Database | PostgreSQL 16 |
 | Frontend | React 18, TypeScript, Vite, React Router 6, Axios |
 | Infra | Docker, Docker Compose |
 
-## Быстрый старт
+## Quick start
 
-Нужен только Docker.
+Only Docker is required.
 
 ```bash
 cp .env.example .env
 ```
 
-Заполните в `.env`:
-- `DJANGO_SECRET_KEY` — например, `python -c "import secrets; print(secrets.token_urlsafe(50))"`;
-- `POSTGRES_PASSWORD` — любой пароль;
-- `MODERATOR_USERNAME`, `MODERATOR_EMAIL`, `MODERATOR_PASSWORD` — первый модератор (необязательно).
+Fill in `.env`:
+- `DJANGO_SECRET_KEY` — for example, `python -c "import secrets; print(secrets.token_urlsafe(50))"`;
+- `POSTGRES_PASSWORD` — any password;
+- `MODERATOR_USERNAME`, `MODERATOR_EMAIL`, `MODERATOR_PASSWORD` — the first moderator (optional).
 
 ```bash
 docker compose up --build
 ```
 
-При старте backend автоматически:
-1. применяет миграции;
-2. создаёт модератора из `MODERATOR_*`, если переменные заданы;
-3. загружает темы и вопросы из `backend/quiz/fixtures/questions.json`. Повторный запуск дублей не создаёт.
+On startup the backend automatically:
+1. applies migrations;
+2. creates a moderator from `MODERATOR_*` if the variables are set;
+3. loads topics and questions from `backend/quiz/fixtures/questions.json`. Running it again does not create duplicates.
 
-| Сервис | URL |
+| Service | URL |
 |---|---|
 | Frontend | http://localhost:5173 |
 | REST API | http://localhost:8000/api/ |
 | Swagger UI | http://localhost:8000/api/docs/ |
 | Django admin | http://localhost:8000/admin/ |
 
-Пользователи регистрируются через приложение. Демо-аккаунтов и захардкоженных учётных данных нет.
+Users sign up through the app. There are no demo accounts or hardcoded credentials.
 
-Полезные команды:
+Useful commands:
 
 ```bash
-docker compose down -v && docker compose up -d     # начать с чистой БД
-docker compose exec backend python manage.py seed_questions --file path/to.json   # загрузить свои вопросы
+docker compose down -v && docker compose up -d     # start with a clean database
+docker compose exec backend python manage.py seed_questions --file path/to.json   # load your own questions
 ```
 
-## Возможности
+## Features
 
-| | Гость | Пользователь | Модератор |
+| | Guest | User | Moderator |
 |---|:-:|:-:|:-:|
-| Темы и банк вопросов с ответами и объяснениями | ✅ | ✅ | ✅ |
-| Пробный тест из 10 вопросов (без сохранения) | ✅ | ✅ | ✅ |
-| Тесты: случайные / по ошибкам / по своей подборке | — | ✅ | ✅ |
-| История попыток и продолжение теста после перезагрузки | — | ✅ | ✅ |
-| Статистика по темам, работа над ошибками | — | ✅ | ✅ |
-| Закладки с заметками, собственные подборки | — | ✅ | ✅ |
-| Управление профилем и удаление аккаунта | — | ✅ | ✅ |
-| Создание и редактирование тем и вопросов | — | — | ✅ |
-| Назначение модераторов, блокировка пользователей | — | — | ✅ |
+| Topics and question bank with answers and explanations | ✅ | ✅ | ✅ |
+| 10-question trial test (not saved) | ✅ | ✅ | ✅ |
+| Tests: random / from mistakes / from your own collection | — | ✅ | ✅ |
+| Attempt history and resuming a test after reload | — | ✅ | ✅ |
+| Per-topic statistics, mistakes practice | — | ✅ | ✅ |
+| Bookmarks with notes, custom collections | — | ✅ | ✅ |
+| Profile management and account deletion | — | ✅ | ✅ |
+| Creating and editing topics and questions | — | — | ✅ |
+| Assigning moderators, blocking users | — | — | ✅ |
 
-Во всех списках есть фильтрация, поиск, сортировка и пагинация через query-параметры. На фронтенде все они хранятся в URL, поэтому сохраняются после перезагрузки страницы и ими можно делиться ссылкой.
+All lists support filtering, search, sorting and pagination via query parameters. On the frontend they are all kept in the URL, so they survive a page reload and can be shared as a link.
 
 ## API
 
-- **Документация:** [`docs/API.md`](docs/API.md) — все эндпоинты, параметры, примеры запросов и ответов, статус-коды.
-- **Swagger UI:** http://localhost:8000/api/docs/ — генерируется из кода.
+- **Documentation:** [`docs/API.md`](docs/API.md) — all endpoints, parameters, request and response examples, status codes.
+- **Swagger UI:** http://localhost:8000/api/docs/ — generated from the code.
 - **Postman:** [`postman/`](postman/)
-  1. Импортируйте `PDD_Trainer.postman_collection.json` и `PDD_Trainer.postman_environment.json`.
-  2. Выберите environment **PDD Trainer — local** и заполните `modUsername` и `modPassword` (значения `MODERATOR_*` из `.env`).
-  3. Нажмите **Run collection**.
+  1. Import `PDD_Trainer.postman_collection.json` and `PDD_Trainer.postman_environment.json`.
+  2. Select the **PDD Trainer — local** environment and fill in `modUsername` and `modPassword` (the `MODERATOR_*` values from `.env`).
+  3. Click **Run collection**.
 
-  Коллекция из 64 запросов проходит все сценарии, включая ошибочные (400/401/403/404/409), и в конце удаляет созданные данные.
+  The 64-request collection covers every scenario, including error cases (400/401/403/404/409), and deletes the data it created at the end.
 
-Около 40 эндпоинтов в группах: Auth, Users, Categories, Questions, Trial, Attempts, Mistakes, Stats, Saved, Collections.
+About 40 endpoints in these groups: Auth, Users, Categories, Questions, Trial, Attempts, Mistakes, Stats, Saved, Collections.
 
-## Структура репозитория
+## Repository structure
 
 ```
 .
 ├── docker-compose.yml
-├── .env.example              # шаблон переменных окружения (без секретов)
+├── .env.example              # environment variable template (no secrets)
 ├── backend/
-│   ├── config/               # settings, urls, пагинация, единый формат ошибок
-│   ├── accounts/             # User + роли, регистрация, JWT, /me, управление пользователями
+│   ├── config/               # settings, urls, pagination, unified error format
+│   ├── accounts/             # User + roles, registration, JWT, /me, user management
 │   └── quiz/
 │       ├── models.py         # Category, Question, AnswerOption, TestAttempt, AttemptItem, SavedQuestion, Collection
-│       ├── serializers.py    # валидация
-│       ├── filters.py        # фильтры query-параметров
-│       ├── services.py       # бизнес-логика: старт теста, ответы, ошибки, статистика
+│       ├── serializers.py    # validation
+│       ├── filters.py        # query parameter filters
+│       ├── services.py       # business logic: starting a test, answers, mistakes, statistics
 │       ├── views.py, urls.py
 │       ├── fixtures/questions.json
 │       └── management/commands/seed_questions.py
 ├── frontend/src/
-│   ├── api/                  # все HTTP-запросы (отделены от UI)
-│   ├── hooks/                # useUrlParams (состояние в URL), useFetch
+│   ├── api/                  # all HTTP requests (separated from the UI)
+│   ├── hooks/                # useUrlParams (state in the URL), useFetch
 │   ├── context/              # AuthContext
-│   ├── components/           # Layout, QuestionCard, TestQuestion, Pagination, маршруты с проверкой прав…
-│   ├── pages/                # страницы
+│   ├── components/           # Layout, QuestionCard, TestQuestion, Pagination, permission-guarded routes…
+│   ├── pages/                # pages
 │   └── types/
 ├── docs/API.md
 └── postman/
 ```
 
-## Безопасность
+## Security
 
-- Секреты хранятся только в `.env`, файл в `.gitignore`. В репозитории лежит `.env.example` без значений.
-- Пароли проверяются стандартными валидаторами Django: длина, простота, похожесть на логин.
-- Правильные ответы не приходят на клиент во время теста: проверка выполняется на сервере.
-- Роль при регистрации нельзя передать с клиента. Чужие данные недоступны (404).
-- Refresh-токены ротируются и при logout вносятся в чёрный список.
+- Secrets live only in `.env`, which is in `.gitignore`. The repository contains `.env.example` with no values.
+- Passwords are checked by Django's standard validators: length, commonness, similarity to the username.
+- Correct answers are not sent to the client during a test: checking happens on the server.
+- A role cannot be passed from the client at registration. Other users' data is inaccessible (404).
+- Refresh tokens are rotated and blacklisted on logout.
 
-## Источник вопросов
+## Question source
 
-Вопросы составлены по ПДД РК и КоАП РК. Объяснения написаны самостоятельно, со ссылкой на пункт правил или статью кодекса. Размеры штрафов актуальны на момент составления. Модератор может их исправить через интерфейс.
+The questions are based on the traffic rules of the Republic of Kazakhstan and the KoAP RK. The explanations were written independently, each with a reference to the relevant rule or article of the code. Fine amounts are current as of when the questions were written. A moderator can correct them through the interface.
